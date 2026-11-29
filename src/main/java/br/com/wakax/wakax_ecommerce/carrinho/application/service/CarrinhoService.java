@@ -18,5 +18,6 @@ public interface CarrinhoService {
 
   void removeItemDoCarrinho(UUID idCliente, UUID idCarrinho, UUID idItem);
 
-  void alterarQuantidadeItemCarrinho(UUID idCliente, UUID idCarrinho, UUID idItem, AlterarQuantidadeItemCarrinhoRequest request);
+  void alterarQuantidadeItemCarrinho(
+      UUID idCliente, UUID idCarrinho, UUID idItem, AlterarQuantidadeItemCarrinhoRequest request);
 }

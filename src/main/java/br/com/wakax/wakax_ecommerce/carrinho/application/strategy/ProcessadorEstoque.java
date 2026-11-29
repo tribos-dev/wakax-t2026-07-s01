@@ -7,7 +7,8 @@ public interface ProcessadorEstoque {
 
   void aoAlterarQuantidade(Produto produto, Integer quantidadeAtual, Integer novaQuantidade);
 
-  void validaDisponibilidadeParaAlteracao(Produto produto, Integer quantidadeAtual, Integer novaQuantidade);
+  void validaDisponibilidadeParaAlteracao(
+      Produto produto, Integer quantidadeAtual, Integer novaQuantidade);
 
   void aoRemoverItem(Produto produto, Integer quantidade);
 }

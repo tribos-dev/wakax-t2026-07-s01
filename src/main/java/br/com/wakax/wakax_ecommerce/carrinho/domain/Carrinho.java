@@ -86,14 +86,14 @@ public class Carrinho {
         .reduce(BigDecimal.ZERO, BigDecimal::add);
   }
 
-    public void validaPertencimento(UUID idCliente) {
-    if (!this.cliente.getId().equals(idCliente)){
+  public void validaPertencimento(UUID idCliente) {
+    if (!this.cliente.getId().equals(idCliente)) {
       throw new APIException(HttpStatus.FORBIDDEN, ErrorCode.ACESSO_NEGADO);
-      }
     }
+  }
 
   public void validaPodeSerAlterado() {
-    if (!this.statusCarrinho.equals(StatusCarrinho.ATIVO)){
+    if (!this.statusCarrinho.equals(StatusCarrinho.ATIVO)) {
       throw new APIException(HttpStatus.CONFLICT, ErrorCode.CARRINHO_NAO_ATIVO);
     }
   }
