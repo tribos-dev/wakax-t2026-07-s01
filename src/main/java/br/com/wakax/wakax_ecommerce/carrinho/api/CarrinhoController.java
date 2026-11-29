@@ -2,6 +2,7 @@ package br.com.wakax.wakax_ecommerce.carrinho.api;
 
 import java.util.UUID;
 
+import br.com.wakax.wakax_ecommerce.carrinho.api.request.AlterarQuantidadeItemCarrinhoRequest;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.wakax.wakax_ecommerce.carrinho.api.request.CarrinhoPaginacaoRequest;
@@ -43,6 +44,13 @@ public class CarrinhoController implements CarrinhoAPI {
         carrinhoService.listaCarrinhosDoCliente(idCliente, carrinhoPaginacaoRequest);
     log.debug("[finish] CarrinhoController - listaCarrinhosDoCliente");
     return carrinhos;
+  }
+
+  @Override
+  public void alterarQuantidadeItem(UUID idCliente, UUID idCarrinho, UUID idItem, AlterarQuantidadeItemCarrinhoRequest request) {
+    log.debug("[start] CarrinhoControle - alterarQuantidadeItem");
+    carrinhoService.alterarQuantidadeItemCarrinho(idCliente, idCarrinho, idItem, request);
+    log.debug("[finish] CarrinhoControle - alterarQuantidadeItem");
   }
 
   @Override

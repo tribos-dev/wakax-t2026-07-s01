@@ -39,6 +39,15 @@ public class EstoqueReservaImediataStrategy implements ProcessadorEstoque {
   }
 
   @Override
+  public void validaDisponibilidadeParaAlteracao(Produto produto, Integer quantidadeAtual, Integer novaQuantidade) {
+    Integer diferenca = novaQuantidade - quantidadeAtual;
+
+    if (diferenca > 0 && !estoqueService.temQuantidadeDisponivel(produto.getId(),diferenca)){
+      throw new APIException(HttpStatus.BAD_REQUEST, ErrorCode.QUANTIDADE_INSUFICIENTE_ESTOQUE);
+    }
+  }
+
+  @Override
   public void aoRemoverItem(Produto produto, Integer quantidade) {
     estoqueService.liberaReserva(produto.getId(), quantidade);
   }

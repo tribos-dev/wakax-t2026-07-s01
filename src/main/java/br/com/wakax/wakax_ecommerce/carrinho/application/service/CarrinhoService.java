@@ -2,6 +2,7 @@ package br.com.wakax.wakax_ecommerce.carrinho.application.service;
 
 import java.util.UUID;
 
+import br.com.wakax.wakax_ecommerce.carrinho.api.request.AlterarQuantidadeItemCarrinhoRequest;
 import br.com.wakax.wakax_ecommerce.carrinho.api.request.CarrinhoPaginacaoRequest;
 import br.com.wakax.wakax_ecommerce.carrinho.api.request.ItemCarrinhoRequest;
 import br.com.wakax.wakax_ecommerce.carrinho.api.response.CarrinhoListPageResponse;
@@ -16,4 +17,6 @@ public interface CarrinhoService {
       UUID idCliente, CarrinhoPaginacaoRequest carrinhoPaginacaoRequest);
 
   void removeItemDoCarrinho(UUID idCliente, UUID idCarrinho, UUID idItem);
+
+  void alterarQuantidadeItemCarrinho(UUID idCliente, UUID idCarrinho, UUID idItem, AlterarQuantidadeItemCarrinhoRequest request);
 }
