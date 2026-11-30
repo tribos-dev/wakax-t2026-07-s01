@@ -69,6 +69,9 @@ public class Pedido {
   @OneToOne(mappedBy = "pedido")
   private Rastreamento rastreamento;
 
+  @Column(name = "motivo_cancelamento")
+  private String motivoCancelamento;
+
   public Pedido(PedidoRequest request, Carrinho carrinho) {
     this.cliente = carrinho.getCliente();
     this.dataPedido = LocalDateTime.now();
@@ -107,6 +110,11 @@ public class Pedido {
 
   public void aguardarPagamento() {
     atualizarStatus(StatusPedido.AGUARDANDO_PAGAMENTO);
+  }
+
+  public void cancelar(String motivo) {
+    atualizarStatus(StatusPedido.CANCELADO);
+    this.motivoCancelamento = motivo;
   }
 
   public void atualizarStatus(StatusPedido novoStatus) {
