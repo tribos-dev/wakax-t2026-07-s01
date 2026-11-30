@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.AtualizarStatusPedidoRequest;
+import br.com.wakax.wakax_ecommerce.pedido.application.api.request.CancelaPedidoRequest;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.EnderecoUpdateRequest;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.PedidoFilterRequest;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.PedidoRequest;
@@ -45,6 +46,13 @@ public class PedidoController implements PedidoAPI {
     log.debug("[start] PedidoController - atualizarStatus");
     pedidoService.atualizarStatus(idPedido, request.getStatus());
     log.debug("[finish] PedidoController - atualizarStatus");
+  }
+
+  @Override
+  public void cancelaPedido(UUID idPedido, CancelaPedidoRequest request) {
+    log.debug("[start] PedidoController - cancelaPedido");
+    pedidoService.cancelaPedido(idPedido, request.getMotivo());
+    log.debug("[finish] PedidoController - cancelaPedido");
   }
 
   @Override
