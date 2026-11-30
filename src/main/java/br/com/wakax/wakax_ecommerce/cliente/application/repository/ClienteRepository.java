@@ -15,5 +15,5 @@ public interface ClienteRepository {
 
   Page<Cliente> buscarTodos(Pageable pageable);
 
-    Page<Cliente> buscaComFiltros(String nome, String email, String cpf, PageRequest pageable);
+  Page<Cliente> buscaComFiltros(String nome, String email, String cpf, PageRequest pageable);
 }

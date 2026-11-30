@@ -49,9 +49,11 @@ public class ClienteInfraRepository implements ClienteRepository {
   }
 
   @Override
-  public Page<Cliente> buscaComFiltros(String nome, String email, String cpf, PageRequest pageable) {
+  public Page<Cliente> buscaComFiltros(
+      String nome, String email, String cpf, PageRequest pageable) {
     log.debug("[start] ClienteInfraRepository - buscaComFiltros");
-    Page<Cliente> clientes = clienteSpringDataJpaRepository.findAll(
+    Page<Cliente> clientes =
+        clienteSpringDataJpaRepository.findAll(
             ClienteSpecification.comFiltros(nome, email, cpf), pageable);
     log.debug("[finish] ClienteInfraRepository - buscaComFiltros");
     return clientes;

@@ -73,9 +73,11 @@ public class ClienteController implements ClienteApi {
   }
 
   @Override
-  public PageResponse<ClienteResumoResponse> buscarClientesPorCriterios(String nome, String email, String cpf, int page, int size) {
+  public PageResponse<ClienteResumoResponse> buscarClientesPorCriterios(
+      String nome, String email, String cpf, int page, int size) {
     log.debug("[start] ClienteController - buscarClientesPorCriterios");
-    Page<Cliente> clientes = clienteService.buscaClientePorCriterios(nome, email, cpf, PageRequest.of(page, size));
+    Page<Cliente> clientes =
+        clienteService.buscaClientePorCriterios(nome, email, cpf, PageRequest.of(page, size));
     Page<ClienteResumoResponse> response = clientes.map(ClienteResumoResponse::new);
     log.debug("[finish] ClienteController - buscarClientesPorCriterios");
     return PageResponse.from(response);

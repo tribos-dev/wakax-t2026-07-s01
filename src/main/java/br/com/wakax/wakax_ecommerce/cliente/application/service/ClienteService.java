@@ -24,5 +24,6 @@ public interface ClienteService {
 
   ClienteResponse desativarCliente(UUID idCliente);
 
-    Page<Cliente> buscaClientePorCriterios(String nome, String email, String cpf, PageRequest pageable);
+  Page<Cliente> buscaClientePorCriterios(
+      String nome, String email, String cpf, PageRequest pageable);
 }

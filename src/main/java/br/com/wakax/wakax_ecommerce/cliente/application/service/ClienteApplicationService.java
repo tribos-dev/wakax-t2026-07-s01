@@ -2,8 +2,6 @@ package br.com.wakax.wakax_ecommerce.cliente.application.service;
 
 import java.util.UUID;
 
-import br.com.wakax.wakax_ecommerce.handler.APIException;
-import br.com.wakax.wakax_ecommerce.handler.ErrorCode;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +14,8 @@ import br.com.wakax.wakax_ecommerce.cliente.application.api.request.ClienteReque
 import br.com.wakax.wakax_ecommerce.cliente.application.api.response.ClienteResponse;
 import br.com.wakax.wakax_ecommerce.cliente.application.repository.ClienteRepository;
 import br.com.wakax.wakax_ecommerce.cliente.domain.Cliente;
+import br.com.wakax.wakax_ecommerce.handler.APIException;
+import br.com.wakax.wakax_ecommerce.handler.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
@@ -87,7 +87,8 @@ public class ClienteApplicationService implements ClienteService {
 
   @Override
   @Transactional(readOnly = true)
-  public Page<Cliente> buscaClientePorCriterios(String nome, String email, String cpf, PageRequest pageable) {
+  public Page<Cliente> buscaClientePorCriterios(
+      String nome, String email, String cpf, PageRequest pageable) {
     log.debug("[start] ClienteApplicationService - buscaClientePorCriterios");
     validaCriterios(nome, email, cpf);
     Page<Cliente> clientes = clienteRepository.buscaComFiltros(nome, email, cpf, pageable);
@@ -95,10 +96,11 @@ public class ClienteApplicationService implements ClienteService {
     return clientes;
   }
 
-    private void validaCriterios(String nome, String email, String cpf) {
-    if ((cpf == null || cpf.isBlank()) && (email == null || email.isBlank()) && (nome == null || nome.isBlank())) {
+  private void validaCriterios(String nome, String email, String cpf) {
+    if ((cpf == null || cpf.isBlank())
+        && (email == null || email.isBlank())
+        && (nome == null || nome.isBlank())) {
       throw new APIException(HttpStatus.BAD_REQUEST, ErrorCode.CRITERIO_NAO_INFORMADO);
     }
-
-    }
+  }
 }
