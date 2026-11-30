@@ -74,6 +74,17 @@ public class PedidoApplicationService implements PedidoService {
     log.debug("[finish] PedidoApplicationService - atualizarStatus");
   }
 
+  @Override
+  @Transactional
+  public void cancelaPedido(UUID idPedido, String motivo) {
+    log.debug("[start] PedidoApplicationService - cancelaPedido");
+    Pedido pedido = pedidoRepository.buscaPedidoPorId(idPedido);
+    pedido.cancelar(motivo);
+    liberarEstoqueReservado(pedido);
+    pedidoRepository.salva(pedido);
+    log.debug("[finish] PedidoApplicationService - cancelaPedido");
+  }
+
   private void liberarEstoqueReservado(Pedido pedido) {
     pedido
         .getItensPedido()
