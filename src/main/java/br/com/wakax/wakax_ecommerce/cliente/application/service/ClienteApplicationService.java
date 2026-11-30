@@ -2,8 +2,12 @@ package br.com.wakax.wakax_ecommerce.cliente.application.service;
 
 import java.util.UUID;
 
+import br.com.wakax.wakax_ecommerce.handler.APIException;
+import br.com.wakax.wakax_ecommerce.handler.ErrorCode;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -80,4 +84,21 @@ public class ClienteApplicationService implements ClienteService {
     log.debug("[finish] ClienteApplicationService - desativarCliente");
     return new ClienteResponse(cliente);
   }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Page<Cliente> buscaClientePorCriterios(String nome, String email, String cpf, PageRequest pageable) {
+    log.debug("[start] ClienteApplicationService - buscaClientePorCriterios");
+    validaCriterios(nome, email, cpf);
+    Page<Cliente> clientes = clienteRepository.buscaComFiltros(nome, email, cpf, pageable);
+    log.debug("[finish] ClienteApplicationService - buscaClientePorCriterios");
+    return clientes;
+  }
+
+    private void validaCriterios(String nome, String email, String cpf) {
+    if ((cpf == null || cpf.isBlank()) && (email == null || email.isBlank()) && (nome == null || nome.isBlank())) {
+      throw new APIException(HttpStatus.BAD_REQUEST, ErrorCode.CRITERIO_NAO_INFORMADO);
+    }
+
+    }
 }
