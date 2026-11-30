@@ -22,6 +22,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.*;
+import org.springframework.http.HttpStatus;
 
 import br.com.wakax.wakax_ecommerce.carrinho.application.repository.CarrinhoRepository;
 import br.com.wakax.wakax_ecommerce.carrinho.domain.Carrinho;
@@ -762,5 +763,57 @@ class PedidoApplicationServiceTest {
         .buscarPedidosPorClienteComFiltro(filtro.getStatus(), pageable, idCliente);
     assertNotNull(result);
     assertEquals(result.getTotalElements(), pagina.getTotalElements());
+  }
+
+  @Test
+  void deveCancelarPedidoLiberarEstoqueESalvar() {
+    UUID idPedido = UUID.randomUUID();
+    UUID idProduto = UUID.randomUUID();
+    Produto produto = Produto.builder().id(idProduto).build();
+    ItemPedido item = ItemPedido.builder().produto(produto).quantidade(2).build();
+    Pedido pedido = Pedido.builder().status(StatusPedido.CRIADO).itensPedido(List.of(item)).build();
+
+    when(pedidoRepository.buscaPedidoPorId(idPedido)).thenReturn(pedido);
+
+    applicationService.cancelaPedido(idPedido, "Cliente desistiu");
+
+    assertEquals(StatusPedido.CANCELADO, pedido.getStatus());
+    assertEquals("Cliente desistiu", pedido.getMotivoCancelamento());
+    verify(estoqueService).liberaReserva(idProduto, 2);
+    verify(pedidoRepository).salva(pedido);
+  }
+
+  @Test
+  void naoDeveLiberarEstoqueQuandoPedidoNaoPuderSerCancelado() {
+    UUID idPedido = UUID.randomUUID();
+    Pedido pedido = Pedido.builder().status(StatusPedido.ENVIADO).build();
+
+    when(pedidoRepository.buscaPedidoPorId(idPedido)).thenReturn(pedido);
+
+    APIException erro =
+        assertThrows(
+            APIException.class,
+            () -> applicationService.cancelaPedido(idPedido, "Cliente desistiu"));
+
+    assertEquals(ErrorCode.PEDIDO_TRANSICAO_INVALIDA, erro.getErrorCode());
+    verifyNoInteractions(estoqueService);
+    verify(pedidoRepository, never()).salva(pedido);
+  }
+
+  @Test
+  void deveLancarNotFoundAoCancelarPedidoInexistente() {
+    UUID idPedido = UUID.randomUUID();
+
+    when(pedidoRepository.buscaPedidoPorId(idPedido))
+        .thenThrow(
+            new APIException(HttpStatus.NOT_FOUND, ErrorCode.PEDIDO_NAO_ENCONTRADO, idPedido));
+
+    APIException erro =
+        assertThrows(
+            APIException.class,
+            () -> applicationService.cancelaPedido(idPedido, "Cliente desistiu"));
+
+    assertEquals(HttpStatus.NOT_FOUND, erro.getStatusException());
+    verifyNoInteractions(estoqueService);
   }
 }
