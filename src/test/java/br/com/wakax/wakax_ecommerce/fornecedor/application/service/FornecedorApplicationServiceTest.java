@@ -422,4 +422,100 @@ class FornecedorApplicationServiceTest {
     assertEquals("Rua Antiga", response.getEnderecos().get(0).getLogradouro());
     assertEquals("10", response.getEnderecos().get(0).getNumero());
   }
+
+  @Test
+  void deveAtivarFornecedorInativoComSucesso() {
+    Fornecedor fornecedorInativo = FornecedorDataHelper.criarFornecedorInativo();
+    UUID idFornecedor = fornecedorInativo.getId();
+    Endereco endereco =
+        Endereco.builder()
+            .id(UUID.randomUUID())
+            .logradouro("Rua das Flores")
+            .numero("123")
+            .cidade("São Paulo")
+            .estado("SP")
+            .cep("01234-567")
+            .principal(true)
+            .build();
+    fornecedorInativo.getPessoa().getEnderecos().add(endereco);
+    String razaoSocialAntes = fornecedorInativo.getRazaoSocial();
+    String nomeFantasiaAntes = fornecedorInativo.getNomeFantasia();
+    String documentoAntes = fornecedorInativo.getDocumento();
+    List<String> emailsAntes = List.copyOf(fornecedorInativo.getPessoa().getEmails());
+    List<String> telefonesAntes = List.copyOf(fornecedorInativo.getPessoa().getTelefones());
+    List<Endereco> enderecosAntes = List.copyOf(fornecedorInativo.getPessoa().getEnderecos());
+    when(fornecedorRepository.buscaFornecedorPorId(idFornecedor)).thenReturn(fornecedorInativo);
+
+    FornecedorResponse response = fornecedorApplicationService.ativarFornecedor(idFornecedor);
+
+    assertEquals(idFornecedor, response.getId());
+    assertEquals(StatusPessoa.ATIVO, response.getStatus());
+    assertNotNull(response.getDataReativacao());
+    assertEquals(razaoSocialAntes, response.getRazaoSocial());
+    assertEquals(nomeFantasiaAntes, response.getNomeFantasia());
+    assertEquals(documentoAntes, response.getDocumento());
+    assertEquals(StatusPessoa.ATIVO, fornecedorInativo.getPessoa().getStatus());
+    assertEquals(emailsAntes, fornecedorInativo.getPessoa().getEmails());
+    assertEquals(telefonesAntes, fornecedorInativo.getPessoa().getTelefones());
+    assertEquals(enderecosAntes, fornecedorInativo.getPessoa().getEnderecos());
+    assertEquals(
+        "Rua das Flores", fornecedorInativo.getPessoa().getEnderecos().get(0).getLogradouro());
+    verify(fornecedorRepository).buscaFornecedorPorId(idFornecedor);
+    verify(fornecedorRepository).atualiza(fornecedorInativo);
+  }
+
+  @Test
+  void deveLancarExcecaoQuandoFornecedorNaoEncontradoAoAtivar() {
+    UUID idFornecedor = UUID.randomUUID();
+    when(fornecedorRepository.buscaFornecedorPorId(idFornecedor))
+        .thenThrow(
+            new APIException(
+                HttpStatus.NOT_FOUND, ErrorCode.FORNECEDOR_NAO_ENCONTRADO, idFornecedor));
+
+    APIException exception =
+        assertThrows(
+            APIException.class, () -> fornecedorApplicationService.ativarFornecedor(idFornecedor));
+
+    assertEquals(HttpStatus.NOT_FOUND, exception.getStatusException());
+    assertEquals(ErrorCode.FORNECEDOR_NAO_ENCONTRADO, exception.getErrorCode());
+    assertEquals(idFornecedor, exception.getArgs()[0]);
+    verify(fornecedorRepository, never()).atualiza(any(Fornecedor.class));
+  }
+
+  @Test
+  void deveLancarExcecaoQuandoFornecedorJaEstaAtivoAoAtivar() {
+    Fornecedor fornecedorAtivo = FornecedorDataHelper.criarFornecedorAtivo();
+    UUID idFornecedor = fornecedorAtivo.getId();
+    when(fornecedorRepository.buscaFornecedorPorId(idFornecedor)).thenReturn(fornecedorAtivo);
+
+    APIException exception =
+        assertThrows(
+            APIException.class, () -> fornecedorApplicationService.ativarFornecedor(idFornecedor));
+
+    assertEquals(HttpStatus.CONFLICT, exception.getStatusException());
+    assertEquals(ErrorCode.FORNECEDOR_JA_ATIVO, exception.getErrorCode());
+    assertEquals(idFornecedor, exception.getArgs()[0]);
+    assertEquals(StatusPessoa.ATIVO, fornecedorAtivo.getPessoa().getStatus());
+    assertNull(fornecedorAtivo.getDataReativacao());
+    verify(fornecedorRepository, never()).atualiza(any(Fornecedor.class));
+  }
+
+  @Test
+  void deveManterDataReativacaoQuandoFornecedorJaReativadoTentaAtivarNovamente() {
+    Fornecedor fornecedorReativado = FornecedorDataHelper.criarFornecedorInativo();
+    UUID idFornecedor = fornecedorReativado.getId();
+    fornecedorReativado.reativar();
+    LocalDateTime dataPrimeiraReativacao = fornecedorReativado.getDataReativacao();
+    when(fornecedorRepository.buscaFornecedorPorId(idFornecedor)).thenReturn(fornecedorReativado);
+
+    APIException exception =
+        assertThrows(
+            APIException.class, () -> fornecedorApplicationService.ativarFornecedor(idFornecedor));
+
+    assertEquals(HttpStatus.CONFLICT, exception.getStatusException());
+    assertEquals(ErrorCode.FORNECEDOR_JA_ATIVO, exception.getErrorCode());
+    assertEquals(StatusPessoa.ATIVO, fornecedorReativado.getPessoa().getStatus());
+    assertEquals(dataPrimeiraReativacao, fornecedorReativado.getDataReativacao());
+    verify(fornecedorRepository, never()).atualiza(any(Fornecedor.class));
+  }
 }

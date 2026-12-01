@@ -38,4 +38,8 @@ public interface FornecedorAPI {
   FornecedorAlteracaoResponse alterarDadosFornecedor(
       @PathVariable UUID idFornecedor,
       @Valid @RequestBody FornecedorAlteracaoRequest fornecedorAlteracao);
+
+  @PatchMapping("/{idFornecedor}/ativar")
+  @ResponseStatus(HttpStatus.OK)
+  FornecedorResponse ativarFornecedor(@PathVariable UUID idFornecedor);
 }
