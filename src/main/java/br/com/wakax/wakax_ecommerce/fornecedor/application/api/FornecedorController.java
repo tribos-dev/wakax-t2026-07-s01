@@ -57,6 +57,14 @@ public class FornecedorController implements FornecedorAPI {
   }
 
   @Override
+  public FornecedorResponse ativarFornecedor(UUID idFornecedor) {
+    log.debug("[start] FornecedorController - ativarFornecedor");
+    FornecedorResponse response = fornecedorService.ativarFornecedor(idFornecedor);
+    log.debug("[finish] FornecedorController - ativarFornecedor");
+    return response;
+  }
+
+  @Override
   public FornecedorAlteracaoResponse alterarDadosFornecedor(
       UUID idFornecedor, FornecedorAlteracaoRequest fornecedorAlteracao) {
     log.debug("[start] FornecedorController - alterarDadosFornecedor");
