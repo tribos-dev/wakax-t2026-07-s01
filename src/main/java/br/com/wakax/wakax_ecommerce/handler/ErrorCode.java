@@ -43,7 +43,8 @@ public enum ErrorCode {
   VALIDACAO_NOME_TAMANHO("validacao.fornecedor.nome.tamanho"),
   VALIDACAO_FORNECEDOR_EMAIL_TAMANHO("validacao.fornecedor.email.tamanho"),
   VALIDACAO_FORNECEDOR_EMAIL_INVALIDO("validacao.fornecedor.email.invalido"),
-  VALIDACAO_FORNECEDOR_TELEFONE_TAMANHO("validacao.fornecedor.telefone.tamanho");
+  VALIDACAO_FORNECEDOR_TELEFONE_TAMANHO("validacao.fornecedor.telefone.tamanho"),
+  FORNECEDOR_JA_ATIVO("fornecedor.ja.ativo");
 
   private final String code;
 

@@ -6,8 +6,12 @@ import java.util.UUID;
 import javax.persistence.*;
 import javax.validation.constraints.*;
 
+import org.springframework.http.HttpStatus;
+
 import br.com.wakax.wakax_ecommerce.fornecedor.application.api.request.FornecedorAlteracaoRequest;
 import br.com.wakax.wakax_ecommerce.fornecedor.application.api.request.FornecedorRequest;
+import br.com.wakax.wakax_ecommerce.handler.APIException;
+import br.com.wakax.wakax_ecommerce.handler.ErrorCode;
 import br.com.wakax.wakax_ecommerce.pessoa.domain.Pessoa;
 import br.com.wakax.wakax_ecommerce.pessoa.domain.StatusPessoa;
 import br.com.wakax.wakax_ecommerce.pessoa.domain.ValidationHelper;
@@ -51,6 +55,9 @@ public class Fornecedor {
   @NotNull
   private LocalDateTime dataEdicao;
 
+  @Column(name = "data_reativacao")
+  private LocalDateTime dataReativacao;
+
   @PrePersist
   protected void onCreate() {
     dataCriacao = LocalDateTime.now();
@@ -72,6 +79,14 @@ public class Fornecedor {
 
   public void inativar() {
     this.pessoa.setStatus(StatusPessoa.INATIVO);
+  }
+
+  public void reativar() {
+    if (this.pessoa.getStatus() != StatusPessoa.INATIVO) {
+      throw new APIException(HttpStatus.CONFLICT, ErrorCode.FORNECEDOR_JA_ATIVO, this.id);
+    }
+    this.pessoa.setStatus(StatusPessoa.ATIVO);
+    this.dataReativacao = LocalDateTime.now();
   }
 
   public void alterarDadosFornecedor(FornecedorAlteracaoRequest request) {
