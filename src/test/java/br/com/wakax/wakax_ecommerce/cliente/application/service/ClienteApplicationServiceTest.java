@@ -197,9 +197,11 @@ public class ClienteApplicationServiceTest {
   void buscaClientePorCriterios_porCpf_retornaCliente() {
     PageRequest pageable = PageRequest.of(0, 10);
     Page<Cliente> page = new PageImpl<>(List.of(cliente), pageable, 1);
-    when(clienteRepository.buscaComFiltros(null, null, "123.456.789-00", pageable)).thenReturn(page);
+    when(clienteRepository.buscaComFiltros(null, null, "123.456.789-00", pageable))
+        .thenReturn(page);
 
-    Page<Cliente> resultado = clienteApplicationService.buscaClientePorCriterios(null, null, "123.456.789-00", pageable);
+    Page<Cliente> resultado =
+        clienteApplicationService.buscaClientePorCriterios(null, null, "123.456.789-00", pageable);
 
     assertNotNull(resultado);
     assertEquals(1, resultado.getTotalElements());
@@ -211,9 +213,11 @@ public class ClienteApplicationServiceTest {
   void buscaClientePorCriterios_porEmail_retornaCliente() {
     PageRequest pageable = PageRequest.of(0, 10);
     Page<Cliente> page = new PageImpl<>(List.of(cliente), pageable, 1);
-    when(clienteRepository.buscaComFiltros(null, "joao@teste.com", null, pageable)).thenReturn(page);
+    when(clienteRepository.buscaComFiltros(null, "joao@teste.com", null, pageable))
+        .thenReturn(page);
 
-    Page<Cliente> resultado = clienteApplicationService.buscaClientePorCriterios(null, "joao@teste.com", null, pageable);
+    Page<Cliente> resultado =
+        clienteApplicationService.buscaClientePorCriterios(null, "joao@teste.com", null, pageable);
 
     assertNotNull(resultado);
     assertEquals(1, resultado.getTotalElements());
@@ -227,7 +231,8 @@ public class ClienteApplicationServiceTest {
     Page<Cliente> page = new PageImpl<>(List.of(cliente), pageable, 1);
     when(clienteRepository.buscaComFiltros("João", null, null, pageable)).thenReturn(page);
 
-    Page<Cliente> resultado = clienteApplicationService.buscaClientePorCriterios("João", null, null, pageable);
+    Page<Cliente> resultado =
+        clienteApplicationService.buscaClientePorCriterios("João", null, null, pageable);
 
     assertNotNull(resultado);
     assertEquals(1, resultado.getTotalElements());
@@ -239,9 +244,12 @@ public class ClienteApplicationServiceTest {
   void buscaClientePorCriterios_multiplos_criterios_retornaClientes() {
     PageRequest pageable = PageRequest.of(0, 10);
     Page<Cliente> page = new PageImpl<>(List.of(cliente), pageable, 1);
-    when(clienteRepository.buscaComFiltros("João", "joao@teste.com", null, pageable)).thenReturn(page);
+    when(clienteRepository.buscaComFiltros("João", "joao@teste.com", null, pageable))
+        .thenReturn(page);
 
-    Page<Cliente> resultado = clienteApplicationService.buscaClientePorCriterios("João", "joao@teste.com", null, pageable);
+    Page<Cliente> resultado =
+        clienteApplicationService.buscaClientePorCriterios(
+            "João", "joao@teste.com", null, pageable);
 
     assertNotNull(resultado);
     assertEquals(1, resultado.getTotalElements());
@@ -253,7 +261,9 @@ public class ClienteApplicationServiceTest {
   void buscaClientePorCriterios_semCriterios_lancaExcecao() {
     PageRequest pageable = PageRequest.of(0, 10);
 
-    APIException exception = assertThrows(APIException.class,
+    APIException exception =
+        assertThrows(
+            APIException.class,
             () -> clienteApplicationService.buscaClientePorCriterios(null, null, null, pageable));
 
     assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusException());
@@ -268,7 +278,8 @@ public class ClienteApplicationServiceTest {
     Page<Cliente> page = new PageImpl<>(List.of(), pageable, 0);
     when(clienteRepository.buscaComFiltros("inexistente", null, null, pageable)).thenReturn(page);
 
-    Page<Cliente> resultado = clienteApplicationService.buscaClientePorCriterios("inexistente", null, null, pageable);
+    Page<Cliente> resultado =
+        clienteApplicationService.buscaClientePorCriterios("inexistente", null, null, pageable);
 
     assertNotNull(resultado);
     assertEquals(0, resultado.getTotalElements());
@@ -276,4 +287,3 @@ public class ClienteApplicationServiceTest {
     verify(clienteRepository).buscaComFiltros("inexistente", null, null, pageable);
   }
 }
-
