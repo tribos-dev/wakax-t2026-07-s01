@@ -14,6 +14,8 @@ import br.com.wakax.wakax_ecommerce.carrinho.domain.Carrinho;
 import br.com.wakax.wakax_ecommerce.estoque.application.service.EstoqueService;
 import br.com.wakax.wakax_ecommerce.handler.APIException;
 import br.com.wakax.wakax_ecommerce.handler.ErrorCode;
+import br.com.wakax.wakax_ecommerce.pagamento.application.repository.PagamentoRepository;
+import br.com.wakax.wakax_ecommerce.pagamento.domain.StatusPagamento;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.EnderecoUpdateRequest;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.PedidoFilterRequest;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.PedidoRequest;
@@ -34,6 +36,7 @@ public class PedidoApplicationService implements PedidoService {
   private final PedidoRepository pedidoRepository;
   private final CarrinhoRepository carrinhoRepository;
   private final EstoqueService estoqueService;
+  private final PagamentoRepository pagamentoRepository;
 
   @Override
   @Transactional
@@ -72,6 +75,33 @@ public class PedidoApplicationService implements PedidoService {
 
     pedidoRepository.salva(pedido);
     log.debug("[finish] PedidoApplicationService - atualizarStatus");
+  }
+
+  @Override
+  @Transactional
+  public void cancelaPedido(UUID idPedido, String motivo) {
+    log.debug("[start] PedidoApplicationService - cancelaPedido");
+    Pedido pedido = pedidoRepository.buscaPedidoPorId(idPedido);
+    pedido.cancelar(motivo);
+    liberarEstoqueReservado(pedido);
+    reverterPagamento(idPedido, motivo);
+    pedidoRepository.salva(pedido);
+    log.debug("[finish] PedidoApplicationService - cancelaPedido");
+  }
+
+  private void reverterPagamento(UUID idPedido, String motivo) {
+    pagamentoRepository
+        .buscaPagamentoPorPedidoId(idPedido)
+        .ifPresent(
+            pagamento -> {
+              if (pagamento.getStatusPagamento() == StatusPagamento.PAGO) {
+                pagamento.estornoPagamento(motivo);
+                pagamentoRepository.salva(pagamento);
+              } else if (pagamento.getStatusPagamento() == StatusPagamento.AGUARDANDO) {
+                pagamento.cancelarPagamento(motivo);
+                pagamentoRepository.salva(pagamento);
+              }
+            });
   }
 
   private void liberarEstoqueReservado(Pedido pedido) {
