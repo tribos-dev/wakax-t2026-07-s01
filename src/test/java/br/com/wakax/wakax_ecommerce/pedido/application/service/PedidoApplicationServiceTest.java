@@ -8,6 +8,7 @@ import static org.mockito.Mockito.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -34,6 +35,8 @@ import br.com.wakax.wakax_ecommerce.estoque.application.service.EstoqueService;
 import br.com.wakax.wakax_ecommerce.handler.APIException;
 import br.com.wakax.wakax_ecommerce.handler.ErrorCode;
 import br.com.wakax.wakax_ecommerce.pagamento.application.repository.PagamentoRepository;
+import br.com.wakax.wakax_ecommerce.pagamento.domain.Pagamento;
+import br.com.wakax.wakax_ecommerce.pagamento.domain.StatusPagamento;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.EnderecoUpdateRequest;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.PedidoFilterRequest;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.PedidoRequest;
@@ -822,5 +825,42 @@ class PedidoApplicationServiceTest {
 
     assertEquals(HttpStatus.NOT_FOUND, erro.getStatusException());
     verifyNoInteractions(estoqueService);
+  }
+
+  @Test
+  void deveEstornarPagamentoAoCancelarPedidoPago() {
+    UUID idPedido = UUID.randomUUID();
+    Pedido pedido = Pedido.builder().status(StatusPedido.PAGO).itensPedido(List.of()).build();
+    Pagamento pagamento = Pagamento.builder().statusPagamento(StatusPagamento.PAGO).build();
+
+    when(pedidoRepository.buscaPedidoPorId(idPedido)).thenReturn(pedido);
+    when(pagamentoRepository.buscaPagamentoPorPedidoId(idPedido))
+        .thenReturn(Optional.of(pagamento));
+
+    applicationService.cancelaPedido(idPedido, "Cliente desistiu");
+
+    assertEquals(StatusPedido.CANCELADO, pedido.getStatus());
+    assertEquals(StatusPagamento.ESTORNADO, pagamento.getStatusPagamento());
+    assertEquals("Cliente desistiu", pagamento.getMotivoEstorno());
+    verify(pagamentoRepository).salva(pagamento);
+  }
+
+  @Test
+  void deveCancelarPagamentoAguardandoAoCancelarPedido() {
+    UUID idPedido = UUID.randomUUID();
+    Pedido pedido =
+        Pedido.builder().status(StatusPedido.AGUARDANDO_PAGAMENTO).itensPedido(List.of()).build();
+    Pagamento pagamento = Pagamento.builder().statusPagamento(StatusPagamento.AGUARDANDO).build();
+
+    when(pedidoRepository.buscaPedidoPorId(idPedido)).thenReturn(pedido);
+    when(pagamentoRepository.buscaPagamentoPorPedidoId(idPedido))
+        .thenReturn(Optional.of(pagamento));
+
+    applicationService.cancelaPedido(idPedido, "Cliente desistiu");
+
+    assertEquals(StatusPedido.CANCELADO, pedido.getStatus());
+    assertEquals(StatusPagamento.FALHOU, pagamento.getStatusPagamento());
+    assertEquals("Cliente desistiu", pagamento.getMotivoCancelamento());
+    verify(pagamentoRepository).salva(pagamento);
   }
 }
