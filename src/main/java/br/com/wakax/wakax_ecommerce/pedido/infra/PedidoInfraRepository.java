@@ -1,8 +1,12 @@
 package br.com.wakax.wakax_ecommerce.pedido.infra;
 
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
@@ -10,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import br.com.wakax.wakax_ecommerce.handler.APIException;
 import br.com.wakax.wakax_ecommerce.handler.ErrorCode;
 import br.com.wakax.wakax_ecommerce.pedido.application.repository.PedidoRepository;
+import br.com.wakax.wakax_ecommerce.pedido.application.repository.ProdutoMaisVendidoResumo;
 import br.com.wakax.wakax_ecommerce.pedido.domain.Pedido;
 import br.com.wakax.wakax_ecommerce.pedido.domain.StatusPedido;
 import lombok.RequiredArgsConstructor;
@@ -51,5 +56,19 @@ public class PedidoInfraRepository implements PedidoRepository {
         pedidoJPARepository.findAllByClienteIdWithFilters(status, pageable, idCliente);
     log.debug("[finish] PedidoInfraRepository - buscarPedidosPorClienteComFiltro");
     return pedidos;
+  }
+
+  @Override
+  public List<ProdutoMaisVendidoResumo> buscaProdutosMaisVendidos(
+      LocalDateTime inicio,
+      LocalDateTime fimExclusivo,
+      Collection<StatusPedido> statusValidos,
+      int limite) {
+    log.debug("[start] PedidoInfraRepository - buscaProdutosMaisVendidos");
+    List<ProdutoMaisVendidoResumo> ranking =
+        pedidoJPARepository.buscaProdutosMaisVendidos(
+            inicio, fimExclusivo, statusValidos, PageRequest.of(0, limite));
+    log.debug("[finish] PedidoInfraRepository - buscaProdutosMaisVendidos");
+    return ranking;
   }
 }
