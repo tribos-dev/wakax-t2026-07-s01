@@ -33,6 +33,7 @@ import br.com.wakax.wakax_ecommerce.cliente.domain.Cliente;
 import br.com.wakax.wakax_ecommerce.estoque.application.service.EstoqueService;
 import br.com.wakax.wakax_ecommerce.handler.APIException;
 import br.com.wakax.wakax_ecommerce.handler.ErrorCode;
+import br.com.wakax.wakax_ecommerce.pagamento.application.repository.PagamentoRepository;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.EnderecoUpdateRequest;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.PedidoFilterRequest;
 import br.com.wakax.wakax_ecommerce.pedido.application.api.request.PedidoRequest;
@@ -56,6 +57,7 @@ class PedidoApplicationServiceTest {
   @Mock private CarrinhoRepository carrinhoRepository;
 
   @Mock private EstoqueService estoqueService;
+  @Mock private PagamentoRepository pagamentoRepository;
 
   @InjectMocks private PedidoApplicationService applicationService;
 
