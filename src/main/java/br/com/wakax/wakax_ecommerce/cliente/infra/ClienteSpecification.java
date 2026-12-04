@@ -30,24 +30,27 @@ public class ClienteSpecification {
           emails = (Join<?, ?>) emailsFetch;
         }
         query.distinct(true);
+        query.orderBy(cb.asc(pessoa.get("nome")));
       }
 
       Predicate predicate = cb.conjunction();
 
-      if (cpf != null) {
-        predicate = cb.and(predicate, cb.equal(pessoa.get("cpfCnpj"), cpf));
+      if (cpf != null && !cpf.isBlank()) {
+        predicate = cb.and(predicate, cb.equal(pessoa.get("cpfCnpj"), cpf.trim()));
       }
-      if (email != null) {
+      if (email != null && !email.isBlank()) {
         predicate =
             cb.and(
                 predicate,
-                cb.equal(cb.lower(emails.as(String.class)), email.toLowerCase(Locale.ROOT)));
+                cb.equal(cb.lower(emails.as(String.class)), email.toLowerCase(Locale.ROOT).trim()));
       }
       if (nome != null && !nome.isBlank()) {
         predicate =
             cb.and(
                 predicate,
-                cb.like(cb.lower(pessoa.get("nome")), "%" + nome.toLowerCase(Locale.ROOT) + "%"));
+                cb.like(
+                    cb.lower(pessoa.get("nome")),
+                    "%" + nome.toLowerCase(Locale.ROOT).trim() + "%"));
       }
 
       return predicate;
