@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.wakax.wakax_ecommerce.carrinho.api.request.AlterarQuantidadeItemCarrinhoRequest;
 import br.com.wakax.wakax_ecommerce.carrinho.api.request.CarrinhoPaginacaoRequest;
 import br.com.wakax.wakax_ecommerce.carrinho.api.request.ItemCarrinhoRequest;
 import br.com.wakax.wakax_ecommerce.carrinho.api.response.CarrinhoListPageResponse;
@@ -101,5 +102,31 @@ public class CarrinhoApplicationService implements CarrinhoService {
     carrinhoRepository.salva(carrinho);
 
     log.debug("[finish] CarrinhoApplicationService - removeItemDoCarrinho");
+  }
+
+  @Override
+  @Transactional
+  public void alterarQuantidadeItemCarrinho(
+      UUID idCliente, UUID idCarrinho, UUID idItem, AlterarQuantidadeItemCarrinhoRequest request) {
+    log.debug("[start] CarrinhoApplicationService - alterarQuantidadeItemCarrinho");
+
+    Integer novaQuantidade = request.getQuantidade();
+
+    Carrinho carrinho = carrinhoRepository.buscaCarrinhoPorId(idCarrinho);
+    carrinho.validaPertencimento(idCliente);
+    carrinho.validaPodeSerAlterado();
+
+    ItemCarrinho item = carrinho.buscaItemPorId(idItem);
+    item.validaQuantidade(novaQuantidade);
+
+    processadorEstoqueFactory
+        .obterProcessador()
+        .validaDisponibilidadeParaAlteracao(
+            item.getProduto(), item.getQuantidade(), novaQuantidade);
+
+    carrinho.alteraQuantidadeItem(idItem, novaQuantidade);
+    carrinhoRepository.salva(carrinho);
+
+    log.debug("[finish] CarrinhoApplicationService - alterarQuantidadeItemCarrinho");
   }
 }
