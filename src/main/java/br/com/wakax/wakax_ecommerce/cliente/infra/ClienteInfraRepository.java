@@ -3,6 +3,7 @@ package br.com.wakax.wakax_ecommerce.cliente.infra;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
@@ -44,6 +45,17 @@ public class ClienteInfraRepository implements ClienteRepository {
     log.debug("[start] ClienteInfraRepository - buscarTodos");
     Page<Cliente> clientes = clienteSpringDataJpaRepository.buscarTodosClientes(pageable);
     log.debug("[finish] ClienteInfraRepository - buscarTodos");
+    return clientes;
+  }
+
+  @Override
+  public Page<Cliente> buscaComFiltros(
+      String nome, String email, String cpf, PageRequest pageable) {
+    log.debug("[start] ClienteInfraRepository - buscaComFiltros");
+    Page<Cliente> clientes =
+        clienteSpringDataJpaRepository.findAll(
+            ClienteSpecification.comFiltros(nome, email, cpf), pageable);
+    log.debug("[finish] ClienteInfraRepository - buscaComFiltros");
     return clientes;
   }
 }

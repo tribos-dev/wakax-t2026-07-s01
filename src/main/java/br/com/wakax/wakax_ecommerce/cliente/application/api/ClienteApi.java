@@ -39,4 +39,13 @@ public interface ClienteApi {
   @PatchMapping("/{idCliente}/desativar")
   @ResponseStatus(HttpStatus.OK)
   ClienteResponse desativarCliente(@PathVariable UUID idCliente);
+
+  @GetMapping("/clientes/busca-por-criterios")
+  @ResponseStatus(HttpStatus.OK)
+  PageResponse<ClienteResumoResponse> buscarClientesPorCriterios(
+      @RequestParam(required = false) String nome,
+      @RequestParam(required = false) String email,
+      @RequestParam(required = false) String cpf,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "20") int size);
 }
