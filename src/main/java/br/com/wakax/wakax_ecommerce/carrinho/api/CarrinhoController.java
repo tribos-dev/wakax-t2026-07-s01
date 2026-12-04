@@ -49,9 +49,9 @@ public class CarrinhoController implements CarrinhoAPI {
   @Override
   public void alterarQuantidadeItem(
       UUID idCliente, UUID idCarrinho, UUID idItem, AlterarQuantidadeItemCarrinhoRequest request) {
-    log.debug("[start] CarrinhoControle - alterarQuantidadeItem");
+    log.debug("[start] CarrinhoController - alterarQuantidadeItem");
     carrinhoService.alterarQuantidadeItemCarrinho(idCliente, idCarrinho, idItem, request);
-    log.debug("[finish] CarrinhoControle - alterarQuantidadeItem");
+    log.debug("[finish] CarrinhoController - alterarQuantidadeItem");
   }
 
   @Override
