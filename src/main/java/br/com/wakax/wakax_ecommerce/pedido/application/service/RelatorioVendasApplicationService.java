@@ -2,6 +2,7 @@ package br.com.wakax.wakax_ecommerce.pedido.application.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Set;
 
@@ -33,11 +34,13 @@ public class RelatorioVendasApplicationService implements RelatorioVendasService
   public List<ProdutoMaisVendidoResponse> buscaProdutosMaisVendidos(
       ProdutosMaisVendidosFilterRequest filtro) {
     log.debug("[start] RelatorioVendasApplicationService - buscaProdutosMaisVendidos");
-    validaPeriodo(filtro.getDataInicio(), filtro.getDataFim());
+    LocalDate dataInicio = converteData(filtro.getDataInicio());
+    LocalDate dataFim = converteData(filtro.getDataFim());
+    validaPeriodo(dataInicio, dataFim);
     int limite = resolveLimite(filtro.getLimite());
 
-    LocalDateTime inicio = filtro.getDataInicio().atStartOfDay();
-    LocalDateTime fimExclusivo = filtro.getDataFim().plusDays(1).atStartOfDay();
+    LocalDateTime inicio = dataInicio.atStartOfDay();
+    LocalDateTime fimExclusivo = dataFim.plusDays(1).atStartOfDay();
 
     List<ProdutoMaisVendidoResponse> ranking =
         pedidoRepository
@@ -49,19 +52,37 @@ public class RelatorioVendasApplicationService implements RelatorioVendasService
     return ranking;
   }
 
+  private LocalDate converteData(String data) {
+    if (data == null || data.isBlank()) {
+      return null;
+    }
+    try {
+      return LocalDate.parse(data.trim());
+    } catch (DateTimeParseException e) {
+      throw new APIException(HttpStatus.BAD_REQUEST, ErrorCode.PERIODO_INVALIDO);
+    }
+  }
+
   private void validaPeriodo(LocalDate dataInicio, LocalDate dataFim) {
     if (dataInicio == null || dataFim == null || dataInicio.isAfter(dataFim)) {
       throw new APIException(HttpStatus.BAD_REQUEST, ErrorCode.PERIODO_INVALIDO);
     }
   }
 
-  private int resolveLimite(Integer limite) {
-    if (limite == null) {
+  private int resolveLimite(String limiteInformado) {
+    if (limiteInformado == null || limiteInformado.isBlank()) {
       return LIMITE_PADRAO;
+    }
+    int limite;
+    try {
+      limite = Integer.parseInt(limiteInformado.trim());
+    } catch (NumberFormatException e) {
+      throw new APIException(
+              HttpStatus.BAD_REQUEST, ErrorCode.LIMITE_INVALIDO, LIMITE_MINIMO, LIMITE_MAXIMO);
     }
     if (limite < LIMITE_MINIMO || limite > LIMITE_MAXIMO) {
       throw new APIException(
-          HttpStatus.BAD_REQUEST, ErrorCode.LIMITE_INVALIDO, LIMITE_MINIMO, LIMITE_MAXIMO);
+              HttpStatus.BAD_REQUEST, ErrorCode.LIMITE_INVALIDO, LIMITE_MINIMO, LIMITE_MAXIMO);
     }
     return limite;
   }

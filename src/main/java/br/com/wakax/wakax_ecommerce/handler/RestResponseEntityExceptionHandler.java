@@ -2,13 +2,11 @@ package br.com.wakax.wakax_ecommerce.handler;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -65,20 +63,6 @@ public class RestResponseEntityExceptionHandler {
     return ErrorApiResponse.builder()
         .message("O corpo da requisição está ausente ou inválido.")
         .description("Verifique se o JSON enviado está correto e não está vazio.")
-        .build();
-  }
-
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  @ExceptionHandler(BindException.class)
-  public ErrorApiResponse handleBindException(BindException ex) {
-    String campos =
-        ex.getFieldErrors().stream()
-            .map(FieldError::getField)
-            .distinct()
-            .collect(Collectors.joining(", "));
-    return ErrorApiResponse.builder()
-        .message("Parâmetro inválido: " + campos)
-        .description("Verifique o formato dos parâmetros (datas em yyyy-MM-dd, limite numérico).")
         .build();
   }
 }
