@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -319,6 +321,143 @@ class CarrinhoApplicationServiceTest {
     assertEquals(HttpStatus.NOT_FOUND, exception.getStatusException());
     assertEquals(ErrorCode.ITEM_CARRINHO_NAO_ENCONTRADO, exception.getErrorCode());
     assertEquals(1, carrinho.getItensCarrinho().size());
+    verify(carrinhoRepository, never()).salva(any(Carrinho.class));
+  }
+
+  @Test
+  void deveAlterarQuantidadeDoItemERecalcularTotal() {
+    Cliente cliente = CarrinhoDataHelper.criaCliente();
+    Carrinho carrinho = CarrinhoDataHelper.criaCarrinhoAtivoComUmItem(cliente);
+    ItemCarrinho item = carrinho.getItensCarrinho().get(0);
+
+    when(carrinhoRepository.buscaCarrinhoPorId(carrinho.getId())).thenReturn(carrinho);
+    when(carrinhoRepository.salva(carrinho)).thenReturn(carrinho);
+    when(processadorEstoqueFactory.obterProcessador()).thenReturn(processadorEstoque);
+
+    applicationService.alterarQuantidadeItemCarrinho(
+        cliente.getId(),
+        carrinho.getId(),
+        item.getId(),
+        CarrinhoDataHelper.criaAlterarQuantidadeRequest(5));
+
+    assertEquals(5, item.getQuantidade());
+    assertEquals(0, new BigDecimal("75000.00").compareTo(carrinho.calculaValorTotal()));
+    verify(processadorEstoque).validaDisponibilidadeParaAlteracao(item.getProduto(), 2, 5);
+    verify(processadorEstoque, never()).aoAlterarQuantidade(any(Produto.class), anyInt(), anyInt());
+    verify(processadorEstoque, never()).aoAdicionarItem(any(Produto.class), anyInt());
+    verify(carrinhoRepository).salva(carrinho);
+  }
+
+  @Test
+  void deveLancarErroAoAlterarQuantidadeParaZero() {
+    verificaErroDeQuantidadeInvalida(0);
+  }
+
+  @Test
+  void deveLancarErroAoAlterarQuantidadeParaNegativa() {
+    verificaErroDeQuantidadeInvalida(-1);
+  }
+
+  private void verificaErroDeQuantidadeInvalida(int quantidadeInvalida) {
+    Cliente cliente = CarrinhoDataHelper.criaCliente();
+    Carrinho carrinho = CarrinhoDataHelper.criaCarrinhoAtivoComUmItem(cliente);
+    ItemCarrinho item = carrinho.getItensCarrinho().get(0);
+
+    when(carrinhoRepository.buscaCarrinhoPorId(carrinho.getId())).thenReturn(carrinho);
+
+    APIException exception =
+        assertThrows(
+            APIException.class,
+            () ->
+                applicationService.alterarQuantidadeItemCarrinho(
+                    cliente.getId(),
+                    carrinho.getId(),
+                    item.getId(),
+                    CarrinhoDataHelper.criaAlterarQuantidadeRequest(quantidadeInvalida)));
+
+    assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusException());
+    assertEquals(ErrorCode.ITEM_CARRINHO_QUANTIDADE_MENOR_QUE_UM, exception.getErrorCode());
+    assertEquals(2, item.getQuantidade());
+    verifyNoInteractions(processadorEstoqueFactory);
+    verify(carrinhoRepository, never()).salva(any(Carrinho.class));
+  }
+
+  @Test
+  void deveLancarErroQuandoEstoqueInsuficienteParaNovaQuantidade() {
+    Cliente cliente = CarrinhoDataHelper.criaCliente();
+    Carrinho carrinho = CarrinhoDataHelper.criaCarrinhoAtivoComUmItem(cliente);
+    ItemCarrinho item = carrinho.getItensCarrinho().get(0);
+
+    when(carrinhoRepository.buscaCarrinhoPorId(carrinho.getId())).thenReturn(carrinho);
+    when(processadorEstoqueFactory.obterProcessador()).thenReturn(processadorEstoque);
+    doThrow(new APIException(HttpStatus.BAD_REQUEST, ErrorCode.QUANTIDADE_INSUFICIENTE_ESTOQUE))
+        .when(processadorEstoque)
+        .validaDisponibilidadeParaAlteracao(item.getProduto(), 2, 11);
+
+    APIException exception =
+        assertThrows(
+            APIException.class,
+            () ->
+                applicationService.alterarQuantidadeItemCarrinho(
+                    cliente.getId(),
+                    carrinho.getId(),
+                    item.getId(),
+                    CarrinhoDataHelper.criaAlterarQuantidadeRequest(11)));
+
+    assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusException());
+    assertEquals(ErrorCode.QUANTIDADE_INSUFICIENTE_ESTOQUE, exception.getErrorCode());
+    assertEquals(2, item.getQuantidade());
+    verify(carrinhoRepository, never()).salva(any(Carrinho.class));
+  }
+
+  @Test
+  void deveLancarErroAoAlterarQuantidadeEmCarrinhoNaoAtivo() {
+    Cliente cliente = CarrinhoDataHelper.criaCliente();
+    Carrinho carrinho = CarrinhoDataHelper.criaCarrinhoFinalizadoComUmItem(cliente);
+    ItemCarrinho item = carrinho.getItensCarrinho().get(0);
+
+    when(carrinhoRepository.buscaCarrinhoPorId(carrinho.getId())).thenReturn(carrinho);
+
+    APIException exception =
+        assertThrows(
+            APIException.class,
+            () ->
+                applicationService.alterarQuantidadeItemCarrinho(
+                    cliente.getId(),
+                    carrinho.getId(),
+                    item.getId(),
+                    CarrinhoDataHelper.criaAlterarQuantidadeRequest(3)));
+
+    assertEquals(HttpStatus.CONFLICT, exception.getStatusException());
+    assertEquals(ErrorCode.CARRINHO_NAO_ATIVO, exception.getErrorCode());
+    assertEquals(2, item.getQuantidade());
+    verifyNoInteractions(processadorEstoqueFactory);
+    verify(carrinhoRepository, never()).salva(any(Carrinho.class));
+  }
+
+  @Test
+  void deveLancarAcessoNegadoAoAlterarItemDeCarrinhoDeOutroCliente() {
+    Cliente dono = CarrinhoDataHelper.criaCliente();
+    Carrinho carrinho = CarrinhoDataHelper.criaCarrinhoAtivoComUmItem(dono);
+    ItemCarrinho item = carrinho.getItensCarrinho().get(0);
+    UUID idOutroCliente = UUID.randomUUID();
+
+    when(carrinhoRepository.buscaCarrinhoPorId(carrinho.getId())).thenReturn(carrinho);
+
+    APIException exception =
+        assertThrows(
+            APIException.class,
+            () ->
+                applicationService.alterarQuantidadeItemCarrinho(
+                    idOutroCliente,
+                    carrinho.getId(),
+                    item.getId(),
+                    CarrinhoDataHelper.criaAlterarQuantidadeRequest(3)));
+
+    assertEquals(HttpStatus.FORBIDDEN, exception.getStatusException());
+    assertEquals(ErrorCode.ACESSO_NEGADO, exception.getErrorCode());
+    assertEquals(2, item.getQuantidade());
+    verifyNoInteractions(processadorEstoqueFactory);
     verify(carrinhoRepository, never()).salva(any(Carrinho.class));
   }
 }

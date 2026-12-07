@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.UUID;
 
+import br.com.wakax.wakax_ecommerce.carrinho.api.request.AlterarQuantidadeItemCarrinhoRequest;
 import br.com.wakax.wakax_ecommerce.carrinho.api.request.ItemCarrinhoRequest;
 import br.com.wakax.wakax_ecommerce.carrinho.domain.Carrinho;
 import br.com.wakax.wakax_ecommerce.carrinho.domain.ItemCarrinho;
@@ -138,6 +139,35 @@ public final class CarrinhoDataHelper {
             .build();
 
     carrinho.getItensCarrinho().add(item);
+    return carrinho;
+  }
+
+  public static AlterarQuantidadeItemCarrinhoRequest criaAlterarQuantidadeRequest(
+      Integer quantidade) {
+    AlterarQuantidadeItemCarrinhoRequest request = new AlterarQuantidadeItemCarrinhoRequest();
+    try {
+      java.lang.reflect.Field field = request.getClass().getDeclaredField("quantidade");
+      field.setAccessible(true);
+      field.set(request, quantidade);
+    } catch (Exception e) {
+      throw new RuntimeException(
+          "Falha ao criar AlterarQuantidadeItemCarrinhoRequest para teste", e);
+    }
+    return request;
+  }
+
+  public static Carrinho criaCarrinhoFinalizadoComUmItem(Cliente cliente) {
+    Carrinho carrinho =
+        criaCarrinhoModular(cliente, LocalDateTime.now(), StatusCarrinho.FINALIZADO);
+    carrinho
+        .getItensCarrinho()
+        .add(
+            ItemCarrinho.builder()
+                .id(UUID.fromString("e5d4c3b2-a1f0-9e8d-7c6b-5a4f3e2d1c0b"))
+                .carrinho(carrinho)
+                .produto(criaProduto())
+                .quantidade(2)
+                .build());
     return carrinho;
   }
 
