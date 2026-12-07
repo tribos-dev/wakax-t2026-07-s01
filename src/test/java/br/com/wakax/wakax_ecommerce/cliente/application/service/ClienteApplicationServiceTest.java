@@ -191,4 +191,99 @@ public class ClienteApplicationServiceTest {
 
     verify(clienteRepository, never()).salva(any());
   }
+
+  @Test
+  @DisplayName("Cenário 1: busca por CPF retorna cliente correspondente")
+  void buscaClientePorCriterios_porCpf_retornaCliente() {
+    PageRequest pageable = PageRequest.of(0, 10);
+    Page<Cliente> page = new PageImpl<>(List.of(cliente), pageable, 1);
+    when(clienteRepository.buscaComFiltros(null, null, "123.456.789-00", pageable))
+        .thenReturn(page);
+
+    Page<Cliente> resultado =
+        clienteApplicationService.buscaClientePorCriterios(null, null, "123.456.789-00", pageable);
+
+    assertNotNull(resultado);
+    assertEquals(1, resultado.getTotalElements());
+    verify(clienteRepository).buscaComFiltros(null, null, "123.456.789-00", pageable);
+  }
+
+  @Test
+  @DisplayName("Cenário 2: busca por e-mail retorna cliente correspondente")
+  void buscaClientePorCriterios_porEmail_retornaCliente() {
+    PageRequest pageable = PageRequest.of(0, 10);
+    Page<Cliente> page = new PageImpl<>(List.of(cliente), pageable, 1);
+    when(clienteRepository.buscaComFiltros(null, "joao@teste.com", null, pageable))
+        .thenReturn(page);
+
+    Page<Cliente> resultado =
+        clienteApplicationService.buscaClientePorCriterios(null, "joao@teste.com", null, pageable);
+
+    assertNotNull(resultado);
+    assertEquals(1, resultado.getTotalElements());
+    verify(clienteRepository).buscaComFiltros(null, "joao@teste.com", null, pageable);
+  }
+
+  @Test
+  @DisplayName("Cenário 3: busca por nome parcial retorna clientes compatíveis")
+  void buscaClientePorCriterios_porNomeParcial_retornaClientes() {
+    PageRequest pageable = PageRequest.of(0, 10);
+    Page<Cliente> page = new PageImpl<>(List.of(cliente), pageable, 1);
+    when(clienteRepository.buscaComFiltros("João", null, null, pageable)).thenReturn(page);
+
+    Page<Cliente> resultado =
+        clienteApplicationService.buscaClientePorCriterios("João", null, null, pageable);
+
+    assertNotNull(resultado);
+    assertEquals(1, resultado.getTotalElements());
+    verify(clienteRepository).buscaComFiltros("João", null, null, pageable);
+  }
+
+  @Test
+  @DisplayName("Cenário 4: busca com múltiplos critérios aplica AND")
+  void buscaClientePorCriterios_multiplos_criterios_retornaClientes() {
+    PageRequest pageable = PageRequest.of(0, 10);
+    Page<Cliente> page = new PageImpl<>(List.of(cliente), pageable, 1);
+    when(clienteRepository.buscaComFiltros("João", "joao@teste.com", null, pageable))
+        .thenReturn(page);
+
+    Page<Cliente> resultado =
+        clienteApplicationService.buscaClientePorCriterios(
+            "João", "joao@teste.com", null, pageable);
+
+    assertNotNull(resultado);
+    assertEquals(1, resultado.getTotalElements());
+    verify(clienteRepository).buscaComFiltros("João", "joao@teste.com", null, pageable);
+  }
+
+  @Test
+  @DisplayName("Cenário 5: busca sem critérios lança exceção de validação")
+  void buscaClientePorCriterios_semCriterios_lancaExcecao() {
+    PageRequest pageable = PageRequest.of(0, 10);
+
+    APIException exception =
+        assertThrows(
+            APIException.class,
+            () -> clienteApplicationService.buscaClientePorCriterios(null, null, null, pageable));
+
+    assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusException());
+    assertEquals(ErrorCode.CRITERIO_NAO_INFORMADO, exception.getErrorCode());
+    verify(clienteRepository, never()).buscaComFiltros(any(), any(), any(), any());
+  }
+
+  @Test
+  @DisplayName("Cenário 6: busca sem resultados retorna página vazia")
+  void buscaClientePorCriterios_semResultados_retornaPaginaVazia() {
+    PageRequest pageable = PageRequest.of(0, 10);
+    Page<Cliente> page = new PageImpl<>(List.of(), pageable, 0);
+    when(clienteRepository.buscaComFiltros("inexistente", null, null, pageable)).thenReturn(page);
+
+    Page<Cliente> resultado =
+        clienteApplicationService.buscaClientePorCriterios("inexistente", null, null, pageable);
+
+    assertNotNull(resultado);
+    assertEquals(0, resultado.getTotalElements());
+    assertTrue(resultado.getContent().isEmpty());
+    verify(clienteRepository).buscaComFiltros("inexistente", null, null, pageable);
+  }
 }

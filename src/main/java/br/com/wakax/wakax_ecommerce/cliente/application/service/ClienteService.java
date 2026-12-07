@@ -3,6 +3,7 @@ package br.com.wakax.wakax_ecommerce.cliente.application.service;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import br.com.wakax.wakax_ecommerce.cliente.application.api.request.AtualizaClienteRequest;
@@ -22,4 +23,7 @@ public interface ClienteService {
   ClienteResponse atualizaCliente(UUID idCliente, AtualizaClienteRequest clienteRequest);
 
   ClienteResponse desativarCliente(UUID idCliente);
+
+  Page<Cliente> buscaClientePorCriterios(
+      String nome, String email, String cpf, PageRequest pageable);
 }
