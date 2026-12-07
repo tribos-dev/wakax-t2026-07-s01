@@ -22,6 +22,8 @@ public interface FornecedorService {
 
   void inativarFornecedor(UUID idFornecedor);
 
+  FornecedorResponse ativarFornecedor(UUID idFornecedor);
+
   FornecedorAlteracaoResponse alterarDadosFornecedor(
       UUID idFornecedor, FornecedorAlteracaoRequest fornecedorAlteracaoRequest);
 }

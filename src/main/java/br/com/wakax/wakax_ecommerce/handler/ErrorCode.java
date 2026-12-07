@@ -44,8 +44,11 @@ public enum ErrorCode {
   VALIDACAO_FORNECEDOR_EMAIL_TAMANHO("validacao.fornecedor.email.tamanho"),
   VALIDACAO_FORNECEDOR_EMAIL_INVALIDO("validacao.fornecedor.email.invalido"),
   VALIDACAO_FORNECEDOR_TELEFONE_TAMANHO("validacao.fornecedor.telefone.tamanho"),
+  FORNECEDOR_JA_ATIVO("fornecedor.ja.ativo"),
   PEDIDO_STATUS_NAO_PERMITIDO_MANUALMENTE("pedido.status.nao.permitido.manualmente"),
-  PAGAMENTO_NAO_ELEGIVEL_ESTORNO("pagamento.nao.elegivel.estorno");
+  PAGAMENTO_NAO_ELEGIVEL_ESTORNO("pagamento.nao.elegivel.estorno"),
+  PRODUTO_INATIVO("produto.inativo"),
+  CRITERIO_NAO_INFORMADO("criterio.nao.informado");
 
   private final String code;
 
