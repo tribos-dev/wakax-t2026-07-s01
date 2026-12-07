@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CancelaPedidoRequest {
-  @NotBlank
+  @NotBlank(message = "{validacao.motivo.cancelamento}")
   @Size(max = 255)
   private String motivo;
 }
