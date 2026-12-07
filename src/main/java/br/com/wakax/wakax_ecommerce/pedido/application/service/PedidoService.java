@@ -20,6 +20,8 @@ public interface PedidoService {
 
   void atualizarStatus(UUID idPedido, StatusPedido novoStatus);
 
+  void cancelaPedido(UUID idPedido, String motivo);
+
   void alteraEnderecoEntrega(UUID idPedido, EnderecoUpdateRequest enderecoUpdateRequest);
 
   Page<PedidoListResponse> buscarTodosPedidosComFiltro(
