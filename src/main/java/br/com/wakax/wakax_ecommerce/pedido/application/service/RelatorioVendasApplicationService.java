@@ -78,11 +78,11 @@ public class RelatorioVendasApplicationService implements RelatorioVendasService
       limite = Integer.parseInt(limiteInformado.trim());
     } catch (NumberFormatException e) {
       throw new APIException(
-              HttpStatus.BAD_REQUEST, ErrorCode.LIMITE_INVALIDO, LIMITE_MINIMO, LIMITE_MAXIMO);
+          HttpStatus.BAD_REQUEST, ErrorCode.LIMITE_INVALIDO, LIMITE_MINIMO, LIMITE_MAXIMO);
     }
     if (limite < LIMITE_MINIMO || limite > LIMITE_MAXIMO) {
       throw new APIException(
-              HttpStatus.BAD_REQUEST, ErrorCode.LIMITE_INVALIDO, LIMITE_MINIMO, LIMITE_MAXIMO);
+          HttpStatus.BAD_REQUEST, ErrorCode.LIMITE_INVALIDO, LIMITE_MINIMO, LIMITE_MAXIMO);
     }
     return limite;
   }
