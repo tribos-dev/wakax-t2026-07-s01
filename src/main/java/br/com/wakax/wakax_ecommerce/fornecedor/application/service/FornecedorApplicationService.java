@@ -62,6 +62,17 @@ public class FornecedorApplicationService implements FornecedorService {
 
   @Override
   @Transactional
+  public FornecedorResponse ativarFornecedor(UUID idFornecedor) {
+    log.debug("[start] FornecedorApplicationService - ativarFornecedor");
+    Fornecedor fornecedor = fornecedorRepository.buscaFornecedorPorId(idFornecedor);
+    fornecedor.reativar();
+    fornecedorRepository.atualiza(fornecedor);
+    log.debug("[finish] FornecedorApplicationService - ativarFornecedor");
+    return new FornecedorResponse(fornecedor);
+  }
+
+  @Override
+  @Transactional
   public FornecedorAlteracaoResponse alterarDadosFornecedor(
       UUID idFornecedor, FornecedorAlteracaoRequest fornecedorAlteracaoRequest) {
     log.debug("[start] FornecedorApplicationService - alterarDadosFornecedor");
