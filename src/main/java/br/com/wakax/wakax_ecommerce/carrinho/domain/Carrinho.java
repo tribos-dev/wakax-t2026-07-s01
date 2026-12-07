@@ -103,4 +103,8 @@ public class Carrinho {
     buscaItemPorId(idItem).alteraQuantidade(novaQuantidade);
     calculaValorTotal();
   }
+
+  public void validaItemsProdutosAtivos() {
+    this.itensCarrinho.forEach(item -> item.getProduto().validaAtivo());
+  }
 }
